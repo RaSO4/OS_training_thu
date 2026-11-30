@@ -1,0 +1,69 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.5.21](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.20...ax-ipi-v0.5.21) - 2026-06-27
+
+### Other
+
+- *(platform)* remove ax-config from dynamic runtime path ([#1387](https://github.com/rcore-os/tgoskits/pull/1387))
+
+## [0.5.20](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.19...ax-ipi-v0.5.20) - 2026-06-23
+
+### Other
+
+- updated the following local packages: ax-hal, ax-kspin
+
+## [0.5.19](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.18...ax-ipi-v0.5.19) - 2026-06-22
+
+### Other
+
+- updated the following local packages: ax-hal, ax-config
+
+## [0.5.18](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.17...ax-ipi-v0.5.18) - 2026-06-12
+
+### Fixed
+
+- *(axruntime)* ensure aarch64 SMP IPI readiness before app init ([#1196](https://github.com/rcore-os/tgoskits/pull/1196))
+
+## [0.5.17](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.16...ax-ipi-v0.5.17) - 2026-06-11
+
+### Other
+
+- updated the following local packages: ax-config, ax-hal
+
+## [0.5.16](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.15...ax-ipi-v0.5.16) - 2026-06-09
+
+### Other
+
+- updated the following local packages: ax-percpu, ax-kspin, ax-config, ax-hal
+
+## [0.5.15](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.14...ax-ipi-v0.5.15) - 2026-06-03
+
+### Added
+
+- *(irq)* introduce shared IRQ framework ([#1065](https://github.com/rcore-os/tgoskits/pull/1065))
+- *(axtask)* add task stack guard page support ([#811](https://github.com/rcore-os/tgoskits/pull/811))
+
+## [0.5.14](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.13...ax-ipi-v0.5.14) - 2026-05-22
+
+### Other
+
+- updated the following local packages: ax-hal
+
+## [0.5.13](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.12...ax-ipi-v0.5.13) - 2026-05-19
+
+### Other
+
+- updated the following local packages: ax-hal
+
+## [0.5.12](https://github.com/rcore-os/tgoskits/compare/ax-ipi-v0.5.11...ax-ipi-v0.5.12) - 2026-05-15
+
+### Other
+
+- updated the following local packages: ax-kspin, ax-config, ax-hal

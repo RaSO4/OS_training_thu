@@ -1,0 +1,13 @@
+[package]
+name = "k3_aiRuntime"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "k3_ai_runtime"
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+lazy_static = "1.5.0"
+ov-channels = { version = "0.2" }
+k3_aiUabi = { path = "../k3_aiUabi" }
