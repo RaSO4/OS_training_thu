@@ -9,8 +9,8 @@ use ax_runtime::hal::{
 use ax_sync::spin::SpinNoIrq;
 use ax_task::{AxCpuMask, current, spawn};
 use axfs_ng_vfs::{DeviceId, NodeFlags, VfsError, VfsResult};
-use k3_aiScheduler::{K3SchedulerOps, scheduler::run_graph};
-use k3_aiUabi::{AI_ABI_VERSION, AiGraphSubmitEntry, GraphSubmitKind};
+use k3_ai_scheduler::{K3SchedulerOps, scheduler::run_graph};
+use k3_ai_uabi::{AI_ABI_VERSION, AiGraphSubmitEntry, GraphSubmitKind};
 use ov_channels::{ChannelId, SharedMemory};
 
 use crate::{
@@ -486,7 +486,7 @@ impl DeviceOps for K3AiRunner {
                         info!(
                             "k3_airunner: SUBMIT_GRAPH rejected empty graph blob pid={}, \
                              graph_va={:#x}, size={:#x}",
-                            pid, graph_entry.graph_user_va, graph_entry.graph_size
+                            pid, graph_entry.graph_user_va.get(), graph_entry.graph_size.get()
                         );
                         return Err(VfsError::InvalidInput);
                     }
@@ -497,9 +497,9 @@ impl DeviceOps for K3AiRunner {
                     info!(
                         "k3_airunner: SUBMIT_GRAPH graph_size usize conversion begin pid={}, \
                          graph_size={:#x}",
-                        pid, graph_entry.graph_size
+                        pid, graph_entry.graph_size.get()
                     );
-                    let graph_size = usize::try_from(graph_entry.graph_size)
+                    let graph_size = graph_entry.graph_size.try_as_usize()
                         .expect("can't read usize from graph");
                     info!(
                         "k3_airunner: SUBMIT_GRAPH graph_size usize conversion done pid={}, \
@@ -520,11 +520,11 @@ impl DeviceOps for K3AiRunner {
                         "k3_airunner: SUBMIT_GRAPH copy graph blob begin pid={}, user_va={:#x}, \
                          len={:#x}",
                         pid,
-                        graph_entry.graph_user_va,
+                        graph_entry.graph_user_va.get(),
                         blob_slice.len()
                     );
                     let copy_result = unsafe {
-                        K3AiRunner.copy_from_user(graph_entry.graph_user_va, &mut blob_slice)
+                        K3AiRunner.copy_from_user(graph_entry.graph_user_va.get(), &mut blob_slice)
                     };
                     info!(
                         "k3_airunner: SUBMIT_GRAPH copy graph blob done pid={}, ok={}",
@@ -536,13 +536,13 @@ impl DeviceOps for K3AiRunner {
                     }
 
                     let parsed_graph =
-                        k3_aiUabi::AiGraphParser::parse(&blob_slice).expect("parse fail");
-                    use k3_aiScheduler::kd_kring::resolve_parsed_graph;
+                        k3_ai_uabi::AiGraphParser::parse(&blob_slice).expect("parse fail");
+                    use k3_ai_scheduler::kd_kring::resolve_parsed_graph;
                     let task_link = resolve_parsed_graph(0, &parsed_graph).expect("parse fail");
 
                     // 我们在这里必须将用户的tensor映射为内核虚拟地址
 
-                    use k3_aiUabi::AiTensorDesc;
+                    use k3_ai_uabi::AiTensorDesc;
                     // 遍历 AiGraphNode
                     for node in task_link.iter() {
                         info!("I received the node:");
@@ -555,31 +555,31 @@ impl DeviceOps for K3AiRunner {
                         );
 
                         // 打印输入 tensors 信息
-                        for i in 0..node.desc.input_count as usize {
+                        for i in 0..node.desc.input_count.get() as usize {
                             let tensor = &node.desc.tensors[i];
                             info!(
                                 "  input[{}]: dtype={:?}, ndim={}, shape={:?}",
                                 i,
                                 tensor.dtype,
                                 tensor.ndim,
-                                &tensor.shape[..tensor.ndim as usize]
+                                &tensor.shape[..tensor.ndim.get() as usize]
                             );
                         }
 
                         // 打印输出 tensors 信息
-                        for i in 0..node.desc.output_count as usize {
-                            let tensor = &node.desc.tensors[node.desc.input_count as usize + i];
+                        for i in 0..node.desc.output_count.get() as usize {
+                            let tensor = &node.desc.tensors[node.desc.input_count.get() as usize + i];
                             info!(
                                 "  output[{}]: dtype={:?}, ndim={}, shape={:?}",
                                 i,
                                 tensor.dtype,
                                 tensor.ndim,
-                                &tensor.shape[..tensor.ndim as usize]
+                                &tensor.shape[..tensor.ndim.get() as usize]
                             );
                         }
 
                         // 映射输入 tensors 到内核地址
-                        for i in 0..node.desc.input_count as usize {
+                        for i in 0..node.desc.input_count.get() as usize {
                             let tensor: &mut AiTensorDesc;
                             unsafe {
                                 // SAFETY: node.desc.tensors[i] is parsed from the copied blob,
@@ -599,24 +599,24 @@ impl DeviceOps for K3AiRunner {
                             if tensor.user_va != 0 && tensor.size_bytes != 0 {
                                 match unsafe {
                                     K3AiRunner.map_user_to_kernel(
-                                        tensor.user_va,
-                                        tensor.size_bytes as usize,
+                                        tensor.user_va.get(),
+                                        tensor.size_bytes.get() as usize,
                                     )
                                 } {
                                     Ok(kernel_va) => {
                                         // 回填kernel_va
-                                        tensor.kernel_va = kernel_va;
+                                        tensor.kernel_va = kernel_va.into();
 
                                         info!(
                                             "  input[{}] mapped: user_va={:#x}, size={:#x} -> \
                                              kernel_va={:#x}",
-                                            i, tensor.user_va, tensor.size_bytes, kernel_va
+                                            i, tensor.user_va.get(), tensor.size_bytes.get(), kernel_va
                                         );
                                     }
                                     Err(_) => {
                                         info!(
                                             "  input[{}] map failed: user_va={:#x}, size={:#x}",
-                                            i, tensor.user_va, tensor.size_bytes
+                                            i, tensor.user_va.get(), tensor.size_bytes.get()
                                         );
                                     }
                                 }
@@ -624,13 +624,13 @@ impl DeviceOps for K3AiRunner {
                         }
 
                         // 映射输出 tensors 到内核地址
-                        for i in 0..node.desc.output_count as usize {
+                        for i in 0..node.desc.output_count.get() as usize {
                             let tensor: &mut AiTensorDesc;
                             unsafe {
                                 // SAFETY: node.desc.tensors[i] is parsed from the copied blob,
                                 // so reborrowing it as a mutable tensor descriptor does not
                                 // alias user memory.
-                                let addr = (&node.desc.tensors[node.desc.input_count as usize + i])
+                                let addr = (&node.desc.tensors[node.desc.input_count.get() as usize + i])
                                     as *const _ as usize
                                     + 1;
                                 let trans_tensor = &mut *((addr - 1) as *mut AiTensorDesc);
@@ -639,24 +639,24 @@ impl DeviceOps for K3AiRunner {
                             if tensor.user_va != 0 && tensor.size_bytes != 0 {
                                 match unsafe {
                                     K3AiRunner.map_user_to_kernel(
-                                        tensor.user_va,
-                                        tensor.size_bytes as usize,
+                                        tensor.user_va.get(),
+                                        tensor.size_bytes.get() as usize,
                                     )
                                 } {
                                     Ok(kernel_va) => {
                                         // 回填kernel_va
-                                        tensor.kernel_va = kernel_va;
+                                        tensor.kernel_va = kernel_va.into();
 
                                         info!(
                                             "  output[{}] mapped: user_va={:#x}, size={:#x} -> \
                                              kernel_va={:#x}",
-                                            i, tensor.user_va, tensor.size_bytes, kernel_va
+                                            i, tensor.user_va.get(), tensor.size_bytes.get(), kernel_va
                                         );
                                     }
                                     Err(_) => {
                                         info!(
                                             "  output[{}] map failed: user_va={:#x}, size={:#x}",
-                                            i, tensor.user_va, tensor.size_bytes
+                                            i, tensor.user_va.get(), tensor.size_bytes.get()
                                         );
                                     }
                                 }
@@ -695,8 +695,8 @@ impl DeviceOps for K3AiRunner {
                          graph_va={:#x}, graph_size={:#x}",
                         pid,
                         graph_entry.user_token,
-                        graph_entry.graph_user_va,
-                        graph_entry.graph_size
+                        graph_entry.graph_user_va.get(),
+                        graph_entry.graph_size.get()
                     );
                     Ok(0)
                 } else {
@@ -720,14 +720,41 @@ impl DeviceOps for K3AiRunner {
     }
 }
 
+struct StarryWaitQueue(ax_task::WaitQueue);
+
+impl k3_ai_scheduler::K3SchedulerWaitQueue for StarryWaitQueue {
+    fn wait(&self) {
+        self.0.wait();
+    }
+
+    fn wait_until(&self, condition: &dyn Fn() -> bool) {
+        self.0.wait_until(condition);
+    }
+
+    fn notify_one(&self) {
+        self.0.notify_one(true);
+    }
+
+    fn notify_all(&self) {
+        self.0.notify_all(true);
+    }
+}
+
 impl K3SchedulerOps for K3AiRunner {
-    fn spawn_thread(&self, f: fn(usize), arg: usize) {
+    fn new_wait_queue(&self) -> k3_ai_scheduler::K3WaitQueue {
+        Box::new(StarryWaitQueue(ax_task::WaitQueue::new()))
+    }
+
+    fn current_core_id(&self) -> u32 {
+        ax_runtime::hal::percpu::this_cpu_id() as u32
+    }
+
+    fn spawn_thread_on_core(&self, core_id: u32, f: fn(usize), arg: usize) {
         spawn(move || {
-            // 这里让 scheduler worker 线程固定在 CPU 10 上，避免和其他非 AI 线程混跑。
-            let affinity_set = ax_task::set_current_affinity(AxCpuMask::one_shot(10));
+            let affinity_set = ax_task::set_current_affinity(AxCpuMask::one_shot(core_id as usize));
             info!(
-                "k3_airunner: scheduler worker affinity target_cpu=10, set={}",
-                affinity_set
+                "k3_airunner: scheduler worker affinity target_cpu={}, set={}",
+                core_id, affinity_set
             );
             f(arg);
         });

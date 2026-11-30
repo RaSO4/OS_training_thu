@@ -70,8 +70,8 @@ ax-feat = { workspace = true, features = [
 
 
 ov-channels = { version = "0.2" }
-k3_aiUabi = {path = "/home/inkbottle/othersrc/k3x-HERA-RT/k3_aiUabi"}
-k3_aiScheduler = {path = "/home/inkbottle/othersrc/k3x-HERA-RT/k3_aiScheduler"}
+k3_aiUabi = {path = "../../../../k3x-HERA-RT/k3_aiUabi"}
+k3_aiScheduler = {path = "../../../../k3x-HERA-RT/k3_aiScheduler"}
 
 ax-alloc = { workspace = true }
 ax-config.workspace = true

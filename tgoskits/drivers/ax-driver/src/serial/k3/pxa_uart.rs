@@ -9,7 +9,7 @@ use log::info;
 use rdrive::{probe::OnProbeError, register::ProbeFdt};
 use some_serial::pxa_uart::PxaUart;
 
-use super::super::{PlatformSerialDevice, prop_u32, serial_device_info, serial_runtime};
+use super::super::{PlatformSerialDevice, serial_device_info, serial_runtime};
 
 /// Default UART functional clock for PXA UART (14.7 MHz).
 /// From Linux: the default `rate = 14700000` in pxa_set_baudrate_clk().
@@ -42,10 +42,7 @@ fn probe(probe: ProbeFdt<'_>) -> Result<(), OnProbeError> {
     let mmio_size = base_reg.size.unwrap_or(0x1000);
     let mmio_base = crate::mmio::iomap(base_reg.address as usize, mmio_size as usize)?;
 
-    let node = info.node.as_node();
-
-    // Read clock-frequency from DTS, or use PXA default
-    let clock_freq = prop_u32(node, "clock-frequency").unwrap_or(PXA_DEFAULT_CLOCK);
+    let clock_freq = PXA_DEFAULT_CLOCK;
 
     info!(
         "K3 PXA UART at {:#x} (size {:#x}), clock={} Hz",

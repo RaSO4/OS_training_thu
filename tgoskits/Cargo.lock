@@ -403,7 +403,7 @@ dependencies = [
  "axvcpu",
  "log",
  "numeric-enum-macro",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -420,7 +420,7 @@ dependencies = [
  "axvm-types",
  "bitmaps",
  "log",
- "spin 0.12.0",
+ "spin",
  "tock-registers 0.10.1",
 ]
 
@@ -738,7 +738,7 @@ dependencies = [
  "sg200x-bsp",
  "simple-ahci",
  "some-serial",
- "spin 0.12.0",
+ "spin",
  "virtio-drivers",
  "x86",
 ]
@@ -803,7 +803,7 @@ dependencies = [
  "rsext4",
  "scope-local",
  "slab",
- "spin 0.12.0",
+ "spin",
  "starry-fatfs",
 ]
 
@@ -827,7 +827,7 @@ dependencies = [
  "log",
  "quote",
  "rdrive",
- "spin 0.12.0",
+ "spin",
  "toml 1.1.2+spec-1.1.0",
 ]
 
@@ -996,7 +996,7 @@ dependencies = [
  "rdif-vsock",
  "ringbuf",
  "smoltcp",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1031,7 +1031,7 @@ dependencies = [
  "ax-kernel-guard 0.3.11",
  "ax-percpu-macros",
  "cfg-if",
- "spin 0.12.0",
+ "spin",
  "x86",
 ]
 
@@ -1060,7 +1060,7 @@ dependencies = [
  "irq-framework",
  "rdif-intc",
  "rdrive",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1090,7 +1090,7 @@ dependencies = [
  "sbi-rt",
  "sg200x-bsp",
  "some-serial",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1114,7 +1114,7 @@ dependencies = [
  "bindgen 0.72.1",
  "flatten_objects",
  "scope-local",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1163,7 +1163,7 @@ dependencies = [
  "rdif-intc",
  "rdrive",
  "sdhci-cv1800",
- "spin 0.12.0",
+ "spin",
  "toml 1.1.2+spec-1.1.0",
 ]
 
@@ -1191,7 +1191,7 @@ dependencies = [
  "ax-runtime",
  "libc",
  "lock_api",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1230,7 +1230,7 @@ dependencies = [
  "futures-util",
  "log",
  "quote",
- "spin 0.12.0",
+ "spin",
  "toml 1.1.2+spec-1.1.0",
 ]
 
@@ -1279,7 +1279,7 @@ dependencies = [
  "gimli 0.33.0",
  "log",
  "paste",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1432,7 +1432,7 @@ dependencies = [
  "linux-raw-sys 0.12.1",
  "log",
  "quote",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1455,7 +1455,7 @@ dependencies = [
  "log",
  "rdrive",
  "somehal",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -1466,7 +1466,7 @@ dependencies = [
  "bitflags 2.13.0",
  "futures",
  "linux-raw-sys 0.12.1",
- "spin 0.12.0",
+ "spin",
  "tokio",
 ]
 
@@ -1560,7 +1560,7 @@ dependencies = [
  "prettyplease",
  "proc-macro2",
  "quote",
- "spin 0.12.0",
+ "spin",
  "syn 2.0.118",
  "tokio",
  "toml 0.9.12+spec-1.1.0",
@@ -1605,7 +1605,7 @@ dependencies = [
  "rdrive",
  "riscv_vcpu",
  "riscv_vplic",
- "spin 0.12.0",
+ "spin",
  "x86_vcpu",
  "x86_vlapic",
 ]
@@ -3039,7 +3039,7 @@ dependencies = [
  "rdrive",
  "rockchip-soc",
  "some-serial",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -4586,7 +4586,6 @@ dependencies = [
  "k3_kernel_backend",
  "log",
  "ov-channels",
- "spin 0.12.1",
 ]
 
 [[package]]
@@ -4600,7 +4599,9 @@ dependencies = [
 name = "k3_kernel_backend"
 version = "0.1.0"
 dependencies = [
+ "half",
  "k3_aiUabi",
+ "libm",
  "log",
 ]
 
@@ -5420,7 +5421,7 @@ dependencies = [
  "mbarrier",
  "mmio-api",
  "rdif-block",
- "spin 0.12.0",
+ "spin",
  "tock-registers 0.10.1",
 ]
 
@@ -6553,7 +6554,7 @@ dependencies = [
  "rdif-base",
  "rdif-pcie",
  "rdrive-macros",
- "spin 0.12.0",
+ "spin",
  "thiserror 2.0.18",
  "x86",
 ]
@@ -6871,7 +6872,7 @@ dependencies = [
  "mbarrier",
  "num-align",
  "rdif-base",
- "spin 0.12.0",
+ "spin",
  "thiserror 2.0.18",
  "tock-registers 0.10.1",
 ]
@@ -7187,7 +7188,7 @@ version = "0.4.1"
 dependencies = [
  "ax-percpu",
  "ctor 0.6.3",
- "spin 0.12.0",
+ "spin",
 ]
 
 [[package]]
@@ -7667,7 +7668,7 @@ dependencies = [
  "smccc",
  "some-serial",
  "somehal-macros",
- "spin 0.12.0",
+ "spin",
  "syn 2.0.118",
  "thiserror 2.0.18",
  "tock-registers 0.10.1",
@@ -7697,7 +7698,7 @@ dependencies = [
  "sbi-rt",
  "someboot",
  "somehal-macros",
- "spin 0.12.0",
+ "spin",
  "thiserror 2.0.18",
  "tock-registers 0.10.1",
  "x2apic",
@@ -7717,15 +7718,6 @@ dependencies = [
 [[package]]
 name = "spin"
 version = "0.12.0"
-dependencies = [
- "lock_api",
-]
-
-[[package]]
-name = "spin"
-version = "0.12.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd5231412d905519dca6a5deb0327d407be68d6c941feec004533401d3a0a715"
 dependencies = [
  "lock_api",
 ]
@@ -7843,7 +7835,7 @@ dependencies = [
  "sg200x-bsp",
  "slab",
  "some-serial",
- "spin 0.12.0",
+ "spin",
  "starry-process",
  "starry-signal",
  "starry-vm",
@@ -8984,7 +8976,7 @@ dependencies = [
  "futures",
  "log",
  "num_enum",
- "spin 0.12.0",
+ "spin",
  "thiserror 2.0.18",
 ]
 
