@@ -118,10 +118,16 @@ impl UserContext {
                     va!(stval),
                     PageFaultFlags::WRITE | PageFaultFlags::USER,
                 ),
-                Trap::Exception(E::InstructionPageFault) => ReturnReason::PageFault(
-                    va!(stval),
-                    PageFaultFlags::EXECUTE | PageFaultFlags::USER,
-                ),
+                Trap::Exception(E::InstructionPageFault) => {
+                    const VA_BITS: usize = 39;
+                    let fault_addr = (((stval << (usize::BITS as usize - VA_BITS)) as isize)
+                        >> (usize::BITS as usize - VA_BITS))
+                        as usize;
+                    ReturnReason::PageFault(
+                        va!(fault_addr),
+                        PageFaultFlags::EXECUTE | PageFaultFlags::USER,
+                    )
+                }
                 Trap::Exception(e) => ReturnReason::Exception(ExceptionInfo { e, stval }),
             }
         } else {

@@ -10,7 +10,7 @@ use ax_sync::spin::SpinNoIrq;
 use ax_task::{AxCpuMask, current, spawn};
 use axfs_ng_vfs::{DeviceId, NodeFlags, VfsError, VfsResult};
 use k3_ai_scheduler::{K3SchedulerOps, scheduler::run_graph};
-use k3_ai_uabi::{AI_ABI_VERSION, AiGraphSubmitEntry, GraphSubmitKind};
+use k3_ai_uabi::{AI_ABI_VERSION, AiGraphSubmitEntry, GraphSubmitKind, K3AiChannelBuildParam};
 use ov_channels::{ChannelId, SharedMemory};
 
 use crate::{
@@ -37,19 +37,6 @@ pub const K3_AIRUNNER_CHANNEL_COUNT: usize = 2;
 // 2. 或者单独拆一个 /dev/ai... 设备
 // 这层控制不只是“设置亲和性”，还要把 X100/A100 的核心类型语义带进调度器，
 // 防止已经使用某类向量/IME 状态的线程跨到另一类核心上运行。
-
-// 必须和用户态 `k3_aiUabi::kd_uring::K3AiChannelBuildParam` 保持一致。
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct K3AiChannelBuildParam {
-    pub user_va: u64,
-    pub size_bytes: u64,
-    pub channel_count: u32,
-    pub flags: u32,
-    pub owner_pid: u32,
-    pub reserved0: u32,
-    pub reserved1: u64,
-}
 
 // 记录某个进程已经注册好的 channel 共享区。
 // 现在先只保存 SharedPages 的强引用，保证用户态映射和后续 guard 路径都还能访问。
@@ -158,6 +145,14 @@ impl DeviceOps for K3AiRunner {
 
                 // 先从用户态读 build 参数。
                 let build_param = UserPtr::<K3AiChannelBuildParam>::from(arg).get_as_mut()?;
+
+                if build_param.abi_version != AI_ABI_VERSION {
+                    info!(
+                        "k3_airunner: BUILD_CHANNEL rejected abi mismatch, user={}, kernel={}",
+                        build_param.abi_version, AI_ABI_VERSION
+                    );
+                    return Err(VfsError::InvalidInput);
+                }
 
                 if build_param.user_va == 0 || build_param.size_bytes == 0 {
                     return Err(VfsError::InvalidInput);
