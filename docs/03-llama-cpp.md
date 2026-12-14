@@ -30,6 +30,7 @@ zig 交叉编译的 llama-cli 之前在 StarryOS 上一启动就 abort / 静默�
   | --- | --- | --- | --- | --- | --- | --- |
   | gpt2 0.1B Q2_K - Medium | 74.24 MiB | 163.04 M | CPU | 8 | pp8 | 0.03 ± 0.00 |
   | gpt2 0.1B Q2_K - Medium | 74.24 MiB | 163.04 M | CPU | 1 | pp4 | 0.03 ± 0.00 |
+  | gpt2 0.1B Q2_K - Medium | 74.24 MiB | 163.04 M | CPU | 8 | tg4 | 0.00 ± 0.00 |
 
   很慢（约 30 秒/token），换线程数没变化。模型加载本身也要十几到几十分钟。
 
