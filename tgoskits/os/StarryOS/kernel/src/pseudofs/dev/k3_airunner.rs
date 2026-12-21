@@ -121,7 +121,7 @@ fn sync_kernel_alias_to_current_aspace(pid: u32, kernel_va: usize, kernel_map_si
             .cursor()
             .copy_from(kspace.page_table(), start, kernel_map_size);
     }
-    crate::mm::flush_tlb_range_sync(start, kernel_map_size);
+    crate::mm::flush_tlb_range(start, kernel_map_size);
     info!(
         "k3_airunner: sync kernel alias done pid={}, kernel_va={:#x}, map_size={:#x}",
         pid, kernel_va, kernel_map_size

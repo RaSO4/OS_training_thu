@@ -1,0 +1,10 @@
+[build]
+target = "riscv64gc-unknown-linux-musl"
+
+[target.riscv64gc-unknown-linux-musl]
+linker = "rust-lld"
+ar = "riscv64-linux-musl-ar"
+rustflags = [
+    "-C",
+    "target-feature=+crt-static",
+]

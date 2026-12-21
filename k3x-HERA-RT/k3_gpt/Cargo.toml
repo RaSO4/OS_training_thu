@@ -1,0 +1,10 @@
+[package]
+name = "k3_gpt"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+k3_aiRuntime = { path = "../k3_aiRuntime" }
+
+[profile.release]
+debug = true
